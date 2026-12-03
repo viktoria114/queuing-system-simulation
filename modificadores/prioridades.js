@@ -55,7 +55,7 @@ window.modificador_prioridades = {
 
       if (continuar !== false) {
         const ps = estado.servidores[0];
-        if (ps.estado === "LIBRE") {
+        if (ps.estado === "LIBRE" && ps._presente) {
           ps.estado                          = "OCUPADO";
           cliente.tiempoInicioServicio       = estado.tiempoActual;
           ps.clienteEnServicio               = cliente;

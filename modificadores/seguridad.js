@@ -73,6 +73,7 @@ window.modificador_seguridad = {
       if (e.servidores[psIdx].clienteEnServicio !== null) {
         // El nuevo cliente en el PS debe cruzar la ZS primero
         const clienteParaZS          = e.servidores[psIdx].clienteEnServicio;
+        _acumularOcupacion(e.servidores[psIdx]); // el PS queda libre mientras cruza la ZS
         e.servidores[psIdx].tiempoFinServicio = null;
         e.servidores[psIdx].estado            = "LIBRE";
         e.servidores[psIdx].clienteEnServicio = null;
@@ -97,8 +98,8 @@ window.modificador_seguridad = {
       psObj.clienteEnServicio      = cliente;
       psObj.estado                 = "OCUPADO";
       psObj.tiempoFinServicio      = e.tiempoActual + duracion;
-      psObj._ocupadoDesde          = e.tiempoActual;
-      if (psIdx === 0) e.stats._servidorOcupadoDesde = e.tiempoActual;
+      if (psObj._ocupadoDesde === null) psObj._ocupadoDesde = e.tiempoActual;
+      if (psIdx === 0 && e.stats._servidorOcupadoDesde === null) e.stats._servidorOcupadoDesde = e.tiempoActual;
 
       // Si el servidor está de descanso (Seguridad + Descanso activos):
       // el fin de servicio queda congelado en paso(), pero la duración

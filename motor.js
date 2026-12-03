@@ -176,20 +176,26 @@ function _colaDePS(psIdx) {
   return estado.colaPS(psIdx);
 }
 
+// Un PS puede tomar un cliente solo si está libre Y su servidor está presente
+// (no de descanso).
+function _psDisponible(ps) {
+  return ps.estado === "LIBRE" && ps._presente;
+}
+
 function _elegirPS() {
   if (estado.topologia === "serie" || estado.topologia === "serie-paralelo") {
-    return estado.servidores[0].estado === "LIBRE" ? estado.servidores[0] : null;
+    return _psDisponible(estado.servidores[0]) ? estado.servidores[0] : null;
   }
   if (estado.topologia === "paralelo") {
     let mejorPS  = null;
     let mejorLen = Infinity;
     for (const ps of estado.servidores) {
-      const efectiva = (ps.estado === "LIBRE" ? 0 : 1) + (estado.colas[ps.idx]?.length ?? 0);
+      const efectiva = (_psDisponible(ps) ? 0 : 1) + (estado.colas[ps.idx]?.length ?? 0);
       if (efectiva < mejorLen) { mejorLen = efectiva; mejorPS = ps; }
     }
-    return mejorPS?.estado === "LIBRE" ? mejorPS : null;
+    return mejorPS && _psDisponible(mejorPS) ? mejorPS : null;
   }
-  return estado.servidores.find(ps => ps.estado === "LIBRE") ?? null;
+  return estado.servidores.find(_psDisponible) ?? null;
 }
 
 function _elegirColaParalelo() {
@@ -206,8 +212,12 @@ function _iniciarServicio(ps, cliente) {
   cliente.tiempoInicioServicio = estado.tiempoActual;
   ps.clienteEnServicio         = cliente;
   ps.tiempoFinServicio         = generarTiempoServicio(ps.idx);
-  ps._ocupadoDesde             = estado.tiempoActual;
-  if (ps.idx === 0) estado.stats._servidorOcupadoDesde = estado.tiempoActual;
+  // Si el PS encadena un cliente tras otro sigue ocupado: no reiniciar el
+  // inicio del período (antes se perdía todo el tiempo ocupado previo).
+  if (ps._ocupadoDesde === null) ps._ocupadoDesde = estado.tiempoActual;
+  if (ps.idx === 0 && estado.stats._servidorOcupadoDesde === null) {
+    estado.stats._servidorOcupadoDesde = estado.tiempoActual;
+  }
 }
 
 function _acumularOcupacion(ps) {
@@ -332,7 +342,7 @@ function procesarFinServicio(psIdx = 0) {
     clienteAtendido.tiempoInicioServicio = null;
 
     const nextPS = estado.servidores[psIdx + 1];
-    if (nextPS.estado === "LIBRE") {
+    if (_psDisponible(nextPS)) {
       _iniciarServicio(nextPS, clienteAtendido);
     } else {
       const cola = _colaDePS(psIdx + 1);

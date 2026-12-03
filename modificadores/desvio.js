@@ -4,9 +4,9 @@
 // Si el PS objetivo está ocupado al llegar un cliente, ese cliente
 // es desviado inmediatamente sin entrar a ninguna cola.
 //
-// Para unafilavarios/serie: se usa PS0 (el único punto de entrada).
-// Para paralelo: se desvía si TODOS los PS con este modificador
-// están ocupados (no hay ninguno libre).
+// Para unica/serie/serie-paralelo: se usa PS0 (el único punto de entrada).
+// Para paralelo/unafilavarios: se desvía si TODOS los PS están ocupados
+// (o con el servidor de descanso). Basta activarlo en un PS.
 // ============================================================
 
 window.modificador_desvio = {
@@ -17,8 +17,15 @@ window.modificador_desvio = {
       estado.stats.clientesDesviados = 0;
     }
 
-    HookRegistry.registrar("onLlegada", `desvio_ps${psIdx}`, ({ estado: e, cliente }) => {
-      if (e.servidores[psIdx].estado !== "LIBRE") {
+    // Un solo hook aunque varios PS tengan el modificador: antes cada PS
+    // registraba el suyo y bastaba con que UNO estuviera ocupado para desviar.
+    if (estado._desvioRegistrado) return;
+    estado._desvioRegistrado = true;
+
+    // Se desvía solo si no hay NINGÚN PS de entrada disponible
+    // (unica/serie/serie-paralelo: PS1; paralelo/unafilavarios: cualquiera).
+    HookRegistry.registrar("onLlegada", "desvio", ({ estado: e, cliente }) => {
+      if (_elegirPS() === null) {
         e.stats.clientesDesviados++;
         cliente._labelOverride = `DESVIO #${cliente.id}`;
         return false;

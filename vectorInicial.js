@@ -263,6 +263,7 @@ window.vectorInicial = {
       estado.servidor.estado          = "OCUPADO";
       estado.proximoEventoFinServicio = restante;
       estado.stats._servidorOcupadoDesde = 0;
+      estado.servidor._ocupadoDesde      = 0;
     }
 
     // 4. Descanso PS0
@@ -318,6 +319,7 @@ window.vectorInicial = {
       const duracion = sortearTiempo(estado.tS, estado.randomParams?.tS);
       estado.proximoEventoFinServicio = estado.tiempoActual + duracion;
       estado.stats._servidorOcupadoDesde = estado.tiempoActual;
+      estado.servidor._ocupadoDesde      = estado.tiempoActual;
     }
 
     // ── PS1+ ─────────────────────────────────────────────────
@@ -417,6 +419,7 @@ window.vectorInicial = {
       if (estado.stats._servidorOcupadoDesde !== null) {
         estado.stats._servidorOcupadoDesde += vi0.hora;
       }
+      if (estado.servidor._ocupadoDesde !== null) estado.servidor._ocupadoDesde += vi0.hora;
       // Ajustar tiempos de PS1+
       for (let i = 1; i < estado.numServidores; i++) {
         const ps = estado.servidores[i];

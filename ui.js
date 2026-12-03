@@ -159,9 +159,6 @@ function imprimirEstadisticas(estado) {
 
   // Cerrar el período de ocupación si el PS aún estaba ocupado al terminar
   let tiempoOcupado = s.tiempoOcupado ?? 0;
-  if (s._servidorOcupadoDesde !== null && s._servidorOcupadoDesde !== undefined) {
-    tiempoOcupado += estado.tiempoActual - s._servidorOcupadoDesde;
-  }
   // Para multi-PS: los PS que aún estén ocupados al terminar no fueron cerrados;
   // se suman aquí. La utilización se normaliza por la cantidad de PS.
   if (estado.servidores) {

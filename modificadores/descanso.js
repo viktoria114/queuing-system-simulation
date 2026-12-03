@@ -68,7 +68,8 @@ window.modificador_descanso = {
 
       if (ps.clienteEnServicio !== null) {
         // Reanudar servicio del cliente que quedó esperando
-        const restante = ps.clienteEnServicio._tiempoRestante ?? ps.tS;
+        const restante = ps.clienteEnServicio._tiempoRestante
+          ?? sortearTiempo(ps.tS, ps.randomParams?.tS);
         ps.clienteEnServicio._tiempoRestante      = null;
         ps.clienteEnServicio.tiempoInicioServicio = e.tiempoActual;
         ps.tiempoFinServicio                      = e.tiempoActual + restante;
