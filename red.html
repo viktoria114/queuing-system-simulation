@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modo ejercicios — Red de colas</title>
+  <link rel="stylesheet" href="red/red.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="volver" href="index.html">← Simulador clásico</a>
+    <h1>Modo ejercicios <span>· red de colas configurable</span></h1>
+  </header>
+
+  <div class="layout">
+    <aside class="panel">
+      <label class="lbl" for="selEj">Ejercicio</label>
+      <select id="selEj"></select>
+
+      <details id="detCfg">
+        <summary>Configuración (JSON editable)</summary>
+        <textarea id="cfgTxt" spellcheck="false"></textarea>
+        <button id="btnAplicar" class="sec">Aplicar cambios</button>
+        <div id="cfgErr" class="error"></div>
+      </details>
+
+      <div class="grid2">
+        <label>Semilla<input id="semilla" type="number" value="1" min="1" /></label>
+        <label>Réplicas<input id="replicas" type="number" value="1" min="1" max="500" /></label>
+        <label>Duración<input id="duracion" type="number" min="0" step="any" /></label>
+        <label>Filas de matriz<input id="maxFilas" type="number" value="300" min="1" max="20000" /></label>
+      </div>
+      <button id="btnSimular" class="pri">▶ Simular</button>
+      <p class="ayuda">La misma semilla da siempre el mismo resultado. Con más de 1 réplica se promedian las respuestas.</p>
+    </aside>
+
+    <main>
+      <nav class="tabs" id="tabs">
+        <button data-tab="enunciado" class="activa">Enunciado y supuestos</button>
+        <button data-tab="entregables">Entregables</button>
+        <button data-tab="matriz">Matriz de simulación</button>
+        <button data-tab="resultados">Resultados</button>
+      </nav>
+      <section class="tab activa" id="tab-enunciado"></section>
+      <section class="tab" id="tab-entregables"></section>
+      <section class="tab" id="tab-matriz"><p class="vacio">Presioná ▶ Simular.</p></section>
+      <section class="tab" id="tab-resultados"><p class="vacio">Presioná ▶ Simular.</p></section>
+    </main>
+  </div>
+
+  <script src="red/motorRed.js"></script>
+  <script src="red/ejercicios.js"></script>
+  <script src="red/entregables.js"></script>
+  <script src="red/uiRed.js"></script>
+  <script type="module">
+    try {
+      const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs");
+      mermaid.initialize({ startOnLoad: false, theme: "default", flowchart: { useMaxWidth: true, htmlLabels: true } });
+      window.__mermaid = mermaid;
+    } catch (e) {
+      window.__mermaidError = String(e);
+    }
+    window.dispatchEvent(new Event("mermaid-listo"));
+  </script>
+</body>
+</html>

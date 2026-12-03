@@ -686,6 +686,10 @@ button:disabled {
   box-shadow: 0 6px 22px rgba(221, 160, 221, 0.7);
 }
 
+.btn-ejercicios {
+  bottom: 74px;
+}
+
 /* ─── RESPONSIVE ────────────────────────────────────────────── */
 @media (max-width: 800px) {
   .layout {
